@@ -9,7 +9,7 @@
   </head>
 
   <?php
-    // Call mock API
+    // Function to call mock API
     function callRouteMockApi($origin, $destination) {
       $url = "https://sg-mock-api.lalamove.com/route";
 
@@ -49,11 +49,84 @@
 
       return $data; // expected: { "token": "..." }
     }
-  ?>
 
-  <body>
-    <?php
-      if(isset($_POST['starting_location']) && isset($_POST['drop_off_point'])) {
+    // Token -> Waypoints
+    function fetchWaypointsByToken(string $token): array {
+      $url = "https://sg-mock-api.lalamove.com/route/" . urlencode($token);
+
+      $ch = curl_init($url);
+
+      curl_setopt_array($ch, [
+          CURLOPT_RETURNTRANSFER => true,
+          CURLOPT_TIMEOUT => 25,
+      ]);
+
+      $result = curl_exec($ch);
+
+      if ($result === false) {
+          $err = curl_error($ch);
+          curl_close($ch);
+          throw new Exception("cURL error: " . $err);
+      }
+
+      $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+      curl_close($ch);
+
+      if ($httpCode >= 400) {
+          throw new Exception("API error (HTTP $httpCode): " . $result);
+      }
+
+      $data = json_decode($result, true);
+
+      if (!$data) {
+          throw new Exception("Invalid JSON response.");
+      }
+
+      // Route still being processed
+      if (($data['status'] ?? '') === 'in progress') {
+          return [];
+      }
+
+      // Backend failed
+      if (($data['status'] ?? '') === 'failure') {
+          throw new Exception(
+              $data['error'] ?? 'Route generation failed.'
+          );
+      }
+
+      // Success
+      if (($data['status'] ?? '') !== 'success') {
+          throw new Exception(
+              "Unexpected status: " . ($data['status'] ?? 'unknown')
+          );
+      }
+
+      $path = $data['path'] ?? [];
+
+      $normalized = [];
+
+      foreach ($path as $i => $point) {
+
+          if (!is_array($point) || count($point) < 2) {
+              continue;
+          }
+
+          $normalized[] = [
+              'seq'   => $i + 1,
+              'lat'   => (float)$point[0],
+              'lng'   => (float)$point[1],
+              'label' => (string)($i + 1)
+          ];
+      }
+
+      return $normalized;
+    }
+
+    $waypoints = [];
+    $routeToken = null;
+    $error = null;
+
+    if(isset($_POST['starting_location']) && isset($_POST['drop_off_point'])) {
 
         $starting = trim($_POST['starting_location']);
         $dropoff  = trim($_POST['drop_off_point']);
@@ -64,9 +137,45 @@
           echo '<p><b>Starting location</b>: ' . htmlspecialchars($starting) . '</p>';
           echo '<p><b>Drop-off point</b>: ' . htmlspecialchars($dropoff) . '</p>';
 
-          
-      }
-    ?>
+          // Call Mock API
+          try {
+            $apiResponse = callRouteMockApi($starting, $dropoff);
+
+            if (!isset($apiResponse['token'])) {
+              echo "<p>API response did not include a token.</p>";
+              echo "<pre>" . htmlspecialchars(print_r($apiResponse, true)) . "</pre>";
+            } else {
+              try {
+                // Call /route -> token
+                $routeData = callRouteMockApi(
+                    "https://sg-mock-api.lalamove.com/route",
+                    ["origin" => $starting, "destination" => $dropoff]
+                );
+
+                $routeToken = $routeData['token'] ?? null;
+                if (!$routeToken) {
+                    throw new Exception("Token not found in /route response.");
+                }
+
+                // Call waypoints endpoint using token
+                $waypoints = fetchWaypointsByToken($routeToken);
+
+              } catch (Exception $e) {
+                  $error = $e->getMessage();
+              }
+            }
+
+              // Pass waypoints to JS
+              $waypointsJson = json_encode($waypoints, JSON_UNESCAPED_SLASHES);
+          }
+          catch (Exception $e) {
+              echo '<p>Error: ' . htmlspecialchars($e->getMessage()) . '</p>';
+          }
+        }
+    }
+  ?>
+
+  <body>
     <form method="post" action="user_input.php">
       <label>Starting location:</label>
       <input size="20" name="starting_location" type="text"/>
@@ -74,26 +183,6 @@
       <input size="20" name="drop_off_point" type="text"/>
       <input type="submit" value="submit" />
     </form>
-
-    <?php
-// 1) Call Mock API (server-side)
-// Replace URL with your mock endpoint
-// $apiUrl = "https://example.com/mock-api/waypoints";
-
-$waypoints = [];
-// $response = @file_get_contents($apiUrl);
-
-// if ($response !== false) {
-//     $data = json_decode($response, true);
-//     // Expecting something like: [{ "lat": 40.7128, "lng": -74.0060, "label": "A" }, ...]
-//     if (is_array($data)) {
-//         $waypoints = $data;
-//     }
-// }
-
-// Pass waypoints to JS
-// $waypointsJson = json_encode($waypoints);
-// ?>
 
   <h1>Waypoints</h1>
 
@@ -108,9 +197,10 @@ $waypoints = [];
     // Google Map API Key
     const GOOGLE_MAPS_API_KEY = "AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw";
 
+    // Initialize and add the map
     function initMap() {
       // Default center if no waypoints
-      const defaultCenter = { lat: 39.8283, lng: -98.5795 }; // USA-ish
+      const defaultCenter = { lat: 39.8283, lng: -98.5795 }; // USA
 
       // Create map
       const map = new google.maps.Map(document.getElementById("map"), {
@@ -118,29 +208,32 @@ $waypoints = [];
         center: defaultCenter
       });
 
-    //   if (!waypoints || waypoints.length === 0) return;
+      // If no waypoints, just show default map
+      if (!waypoints || waypoints.length === 0) return;
 
-    //   // Build bounds to fit all markers
-    //   const bounds = new google.maps.LatLngBounds();
+      // Fit map to waypoints
+      waypoints
+        .slice() // copy
+        .sort((a,b) => a.seq - b.seq)
+        .forEach((wp) => {
+          const position = { lat: wp.lat, lng: wp.lng };
+          bounds.extend(position);
 
-    //   waypoints.forEach((wp, i) => {
-    //     const lat = Number(wp.lat ?? wp.latitude ?? 0);
-    //     const lng = Number(wp.lng ?? wp.longitude ?? 0);
+          // Create marker with label showing sequence number
+          new google.maps.Marker({
+            position,
+            map,
+            label: {
+              text: String(wp.seq), //show sequence number
+              color: "#ffffff",
+              fontSize: "12px",
+              fontWeight: "700"
+            },
+            title: `Waypoint ${wp.seq}`
+          });
+        });
 
-    //     if (!lat || !lng) return;
-
-    //     const position = { lat, lng };
-    //     bounds.extend(position);
-
-    //     new google.maps.Marker({
-    //       position,
-    //       map,
-    //       title: wp.label ?? wp.name ?? `Waypoint ${i+1}`
-    //     });
-    //   });
-
-    //   // Fit map to markers
-    //   map.fitBounds(bounds);
+      map.fitBounds(bounds);
     }
   </script>
 
