@@ -1,0 +1,55 @@
+* {
+    box-sizing: border-box;
+}
+
+.flex {
+    display: flex;
+    /* flex-wrap: wrap; */
+}
+
+.grid {
+    display: grid;
+}
+
+/* SIDE BAR MEDIA QUERIES */
+
+@media (width < 42.75rem) {
+
+    /* .side-bar-section, .side-bar {
+        background-color: none;
+        position: absolute; 
+        display: none; 
+        visibility: hidden; 
+        width: 0; 
+        height: 0;
+        padding: 0; 
+        margin: 0; 
+    } */
+
+    .side-bar {
+        background-color: white;
+        position: relative;
+        padding: 2rem;
+        padding-bottom: 0.5rem;
+        margin-top: 1rem;
+        width: 100%;
+        height: auto;
+        box-shadow: none;
+    }
+
+    .side-bar h1, .side-bar h2 {
+        display: block;
+        margin: 0;
+    }
+
+    .side-bar .side-button {
+        display: none;
+    }
+
+    /* MAP SECTION */
+    #map-section {
+        padding-top: 1rem;
+        margin: 0;
+    }
+
+}
