@@ -4,6 +4,7 @@
       <meta name="viewport" content="width=device-width, initial-scale=1" />
       <title>Map Route Web Application</title>
       <link href="css/main.css" rel="stylesheet" />
+      <link href="css/grid.css" rel="stylesheet" />
       <style>
         #map { height: 100%; width: 100%; }
       </style>
