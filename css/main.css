@@ -216,6 +216,11 @@ dd {
     border: none;
 }
 
+.error-message {
+    color: red;
+    margin-top: 1rem;
+}
+
 /* INPUT SESSION */
 #input-section {
     margin-top: 2rem;
