@@ -120,7 +120,6 @@
       }
 
       return [
-        'status' => 'success',
         'waypoints' => $normalized,
         'total_distance' => $data['total_distance'] ?? 0,
         'total_time' => $data['total_time'] ?? 0
@@ -129,7 +128,11 @@
   ?>
 
   <body>
+
+    <!-- USER INPUT SECTION -->
     <section class="side-bar">
+
+      <h1>The Ultimate Route Planner</h1>
 
       <div id="input-section">
         <form method="post" action="user_input.php">
@@ -180,10 +183,7 @@
 
               // Check route status, print error if not success
               if (($route['status'] ?? '') !== 'success') {
-                throw new Exception(
-                    "Route status: "
-                    . ($route['status'] ?? 'unknown')
-                );
+                throw new Exception("Route status: " . ($route['status'] ?? 'unknown'));
               }
 
               // Extract total distance and time in route response
@@ -213,6 +213,7 @@
 
     </section>
 
+    <!-- MAP SECTION -->
     <section id="map-section">
 
       <div id="map">
