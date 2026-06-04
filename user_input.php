@@ -50,7 +50,7 @@
       return $data; // expected: { "token": "..." } 
     }
 
-    // Token -> Waypoints
+    // Function to GET waypoints using a token
     function getAPI(string $token): array {
       $url = "https://sg-mock-api.lalamove.com/route/" . urlencode($token);
 
@@ -210,9 +210,6 @@
       <div id="map">
 
         <script>
-          // Google Map API Key
-          // const GOOGLE_MAPS_API_KEY = "AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw";
-
           // Waypoints from PHP -> JS
           const waypoints = <?php echo $waypointsJson ?: '[]'; ?>;
 
@@ -239,6 +236,9 @@
               // .sort((a,b) => a.seq - b.seq)
               .sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))
               .forEach((wp) => {
+                const lat = Number(wp.lat);
+                const lng = Number(wp.lng);
+
                 const position = { lat, lng };
                 bounds.extend(position);
 
@@ -248,6 +248,7 @@
                   map,
                   label: {
                     text: String(wp.seq ?? ''), //show sequence number
+                    background: "#0171E3",
                     color: "#ffffff",
                     fontSize: "12px",
                     fontWeight: "700"
@@ -258,7 +259,8 @@
 
             map.fitBounds(bounds);
 
-            // Build ordered path (lat,lng in correct sequence)
+            // Draw the route using polyline
+            // Build ordered path
             const ordered = waypoints
               .slice()
               .sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
@@ -267,12 +269,12 @@
               .map(wp => ({ lat: Number(wp.lat), lng: Number(wp.lng) }))
               .filter(p => isFinite(p.lat) && isFinite(p.lng));
 
-            // Draw route polyline if we have at least 2 points
+            // Draw route
             if (path.length >= 2) {
               const routeLine = new google.maps.Polyline({
                 path,
                 geodesic: true,
-                strokeColor: "#1e88e5",
+                strokeColor: "#0171E3",
                 strokeOpacity: 0.85,
                 strokeWeight: 4
               });
@@ -283,7 +285,7 @@
         </script>
       </div>
       
-      <!-- Load the Google Maps JavaScript API -->
+      <!-- Load the Google Maps API -->
       <script
         src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw&callback=initMap&v=weekly"
         async
