@@ -186,6 +186,14 @@
                 );
               }
 
+              // Extract total distance and time in route response
+              $totalDistance = $route['total_distance'] ?? 0;
+              $totalTime = $route['total_time'] ?? 0;
+
+              // Display total distance and time
+              echo '<p><b>Total Distance</b>: ' . htmlspecialchars($totalDistance) . '</p>';
+              echo '<p><b>Total Time</b>: ' . htmlspecialchars($totalTime) . '</p>';
+
               // Extract waypoints in route response
               $waypoints = $route['waypoints'] ?? [];
 
