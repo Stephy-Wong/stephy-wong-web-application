@@ -29,11 +29,6 @@
       ]);
         
       $result = curl_exec($ch);
-
-//       echo "<pre>";
-// echo $result;
-// echo "</pre>";
-// exit;
         
       if ($result === false) {
         $err = curl_error($ch);
@@ -56,7 +51,7 @@
     }
 
     // Token -> Waypoints
-    function fetchWaypointsByToken(string $token): array {
+    function getAPI(string $token): array {
       $url = "https://sg-mock-api.lalamove.com/route/" . urlencode($token);
 
       $ch = curl_init($url);
@@ -67,10 +62,6 @@
       ]);
 
       $result = curl_exec($ch);
-//       echo "<pre>";
-// echo $result;
-// echo "</pre>";
-// exit;
 
       if ($result === false) {
           $err = curl_error($ch);
@@ -129,9 +120,10 @@
       }
 
       return [
-          'waypoints' => $normalized,
-          'total_distance' => $data['total_distance'] ?? 0,
-          'total_time' => $data['total_time'] ?? 0
+        'status' => 'success',
+        'waypoints' => $normalized,
+        'total_distance' => $data['total_distance'] ?? 0,
+        'total_time' => $data['total_time'] ?? 0
       ];
     }
   ?>
@@ -154,80 +146,61 @@
         $waypoints = [];
         $routeToken = null;
         $error = null;
+        $waypointsJson = '[]';
 
         if(isset($_POST['starting_location']) && isset($_POST['drop_off_point'])) {
 
-            $starting = trim($_POST['starting_location']);
-            $dropoff  = trim($_POST['drop_off_point']);
+          $starting = trim($_POST['starting_location']);
+          $dropoff  = trim($_POST['drop_off_point']);
 
-            if (empty($starting) || empty($dropoff)) {
-              echo '<p>You did not enter starting location or drop-off point correctly</p>';
-            } else {
+          if (empty($starting) || empty($dropoff)) {
+
+            $error = "Please enter both locations.";
+
+          } else {
+
+            try {
+
               echo '<p><b>Starting location</b>: ' . htmlspecialchars($starting) . '</p>';
               echo '<p><b>Drop-off point</b>: ' . htmlspecialchars($dropoff) . '</p>';
 
-              // Call Mock API
-              try {
-                $apiResponse = postAPI($starting, $dropoff);
+              // Call and POST to Mock API
+              $routeData = postAPI($starting, $dropoff);
 
-                if (!isset($apiResponse['token'])) {
-                  echo "<p>API response did not include a token.</p>";
-                  echo "<pre>" . htmlspecialchars(print_r($apiResponse, true)) . "</pre>";
-                } else {
-                  try {
-                    // Call /route -> token
-                    $routeData = postAPI(
-                        "https://sg-mock-api.lalamove.com/route",
-                        ["origin" => $starting, "destination" => $dropoff]
-                    );
+              // Extract token from response
+              $routeToken = $routeData['token'] ?? null;
 
-                    $routeToken = $routeData['token'] ?? null;
-                    if (!$routeToken) {
-                        throw new Exception("Token not found in /route response.");
-                    }
-
-                    fetchWaypointsByToken($routeToken);
-
-                    // Fetch route using token
-                    $route = fetchWaypointsByToken($routeToken);
-
-                    // Debug
-                    echo "<p>Route: " . htmlspecialchars(print_r($route, true)) . "</p>";
-
-                    // Find waypoints in route response
-                    $waypoints = $route['waypoints'];
-
-                    // Debug: Show waypoints in HTML
-                    echo "<p>Waypoints: " . htmlspecialchars(print_r($waypoints, true)) . "</p>";
-
-                    // Debug: Show waypoints in HTML
-                    if (($data['status'] ?? '') !== 'success') {
-                        throw new Exception(
-                            "Route status: " . ($data['status'] ?? 'unknown')
-                        );
-                    }
-
-                  } catch (Exception $e) {
-                      $error = $e->getMessage();
-                  }
-                }
-
-                  // Pass waypoints to JS
-                  $waypointsJson = json_encode($waypoints, JSON_UNESCAPED_SLASHES);
+              // Throw error if token not found
+              if (!$routeToken) {
+                  throw new Exception("Token not found in API response.");
               }
-              catch (Exception $e) {
-                  echo '<p>Error: ' . htmlspecialchars($e->getMessage()) . '</p>';
+
+              // GET route using token
+              $route = getAPI($routeToken);
+
+              // Check route status, print error if not success
+              if (($route['status'] ?? '') !== 'success') {
+                throw new Exception(
+                    "Route status: "
+                    . ($route['status'] ?? 'unknown')
+                );
               }
+
+              // Extract waypoints in route response
+              $waypoints = $route['waypoints'] ?? [];
+
+              // Pass waypoints to JS
+              $waypointsJson = json_encode($waypoints, JSON_UNESCAPED_SLASHES);
+
+            } catch (Exception $e) {
+                $error = $e->getMessage();
             }
+          }
         }
       ?>
 
       <?php if ($error): ?>
-        <p style="color:red;"><?php echo htmlspecialchars($error); ?></p>
-      <?php endif; ?>
-
-      <?php if ($routeToken): ?>
-        <p>Routing token: <b><?php echo htmlspecialchars($routeToken); ?></b></p>
+        <p class="error-message" id="error_message"> <?php echo htmlspecialchars($error); ?></p>
       <?php endif; ?>
 
     </section>
@@ -237,34 +210,36 @@
       <div id="map">
 
         <script>
+          // Google Map API Key
+          // const GOOGLE_MAPS_API_KEY = "AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw";
+
           // Waypoints from PHP -> JS
           const waypoints = <?php echo $waypointsJson ?: '[]'; ?>;
-        </script>
-
-        <script>
-          // Google Map API Key
-          const GOOGLE_MAPS_API_KEY = "AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw";
 
           // Initialize and add the map
           function initMap() {
-            // Default center if no waypoints
-            const defaultCenter = { lat: 39.8283, lng: -98.5795 }; // USA
+            // Default center
+            const defaultCenter = { lat: 22.3027, lng: 114.1772 }; // Hong Kong center
 
             // Create map
             const map = new google.maps.Map(document.getElementById("map"), {
-              zoom: 5,
+              zoom: 12,
               center: defaultCenter
             });
 
             // If no waypoints, just show default map
             if (!waypoints || waypoints.length === 0) return;
 
-            // Fit map to waypoints
+            // Create bounds to fit all waypoints
+            const bounds = new google.maps.LatLngBounds();
+
+            // Render markers in correct order
             waypoints
               .slice() // copy
-              .sort((a,b) => a.seq - b.seq)
+              // .sort((a,b) => a.seq - b.seq)
+              .sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))
               .forEach((wp) => {
-                const position = { lat: wp.lat, lng: wp.lng };
+                const position = { lat, lng };
                 bounds.extend(position);
 
                 // Create marker with label showing sequence number
@@ -272,20 +247,43 @@
                   position,
                   map,
                   label: {
-                    text: String(wp.seq), //show sequence number
+                    text: String(wp.seq ?? ''), //show sequence number
                     color: "#ffffff",
                     fontSize: "12px",
                     fontWeight: "700"
                   },
-                  title: `Waypoint ${wp.seq}`
+                  title: `Waypoint ${wp.seq ?? ''}`
                 });
               });
 
             map.fitBounds(bounds);
+
+            // Build ordered path (lat,lng in correct sequence)
+            const ordered = waypoints
+              .slice()
+              .sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+
+            const path = ordered
+              .map(wp => ({ lat: Number(wp.lat), lng: Number(wp.lng) }))
+              .filter(p => isFinite(p.lat) && isFinite(p.lng));
+
+            // Draw route polyline if we have at least 2 points
+            if (path.length >= 2) {
+              const routeLine = new google.maps.Polyline({
+                path,
+                geodesic: true,
+                strokeColor: "#1e88e5",
+                strokeOpacity: 0.85,
+                strokeWeight: 4
+              });
+
+              routeLine.setMap(map);
+            }
           }
         </script>
       </div>
-
+      
+      <!-- Load the Google Maps JavaScript API -->
       <script
         src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw&callback=initMap&v=weekly"
         async
