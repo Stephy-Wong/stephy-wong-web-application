@@ -15,17 +15,6 @@
 
 @media (width < 42.75rem) {
 
-    /* .side-bar-section, .side-bar {
-        background-color: none;
-        position: absolute; 
-        display: none; 
-        visibility: hidden; 
-        width: 0; 
-        height: 0;
-        padding: 0; 
-        margin: 0; 
-    } */
-
     .side-bar {
         background-color: white;
         position: relative;
