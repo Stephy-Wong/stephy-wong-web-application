@@ -79,13 +79,20 @@
 
       $data = json_decode($result, true);
 
+      // echo "<h3>Raw GET Response</h3>";
+      // echo "<pre>";
+      // print_r($data);
+      // echo "</pre>";
+
       if (!$data) {
           throw new Exception("Invalid JSON response.");
       }
 
       // Route still being processed
       if (($data['status'] ?? '') === 'in progress') {
-          return [];
+          throw new Exception(
+              "Route still processing."
+          );
       }
 
       // Backend failed
@@ -136,13 +143,12 @@
       <h1>The Ultimate Route Planner</h1>
 
       <div id="input-section">
-        <form method="post" action="user_input.php">
+        <form method="post" action="index.php">
           <label>Starting location:</label>
-          <input name="starting_location" type="text"/>
+          <input id="starting_location" name="starting_location" type="text" value="<?= htmlspecialchars($starting ?? '') ?>">
           <label>Drop-off point:</label>
-          <input name="drop_off_point" type="text"/>
+          <input id="drop_off_point" name="drop_off_point" type="text" value="<?= htmlspecialchars($dropoff ?? '') ?>">
           <input class="default-button" type="submit" value="submit" />
-          <!-- <input class="default-button" type="reset" value="reset" /> -->
           <button class="default-button" type="submit" name="clear" value="1">reset</button>
         </form>
       </div>
@@ -155,16 +161,15 @@
 
         // If reset button clicked, clear form, and variables
         if (isset($_POST['clear'])) {
-            $starting = '';
-            $dropoff = '';
-            $waypoints = [];
-            $routeToken = null;
-            $error = null;
-            $waypointsJson = '[]';
-        }
 
-        // If form submitted, validate and call APIs
-        if(isset($_POST['starting_location']) && isset($_POST['drop_off_point'])) {
+          $starting = '';
+          $dropoff = '';
+          $waypoints = [];
+          $routeToken = null;
+          $error = null;
+          $waypointsJson = '[]';
+
+        } else if (isset($_POST['starting_location']) && isset($_POST['drop_off_point'])) { // If form submitted, validate and call APIs
 
           $starting = trim($_POST['starting_location']);
           $dropoff  = trim($_POST['drop_off_point']);
@@ -176,10 +181,6 @@
           } else {
 
             try {
-
-              echo '<p><b>Starting location</b>: ' . htmlspecialchars($starting) . '</p>';
-              echo '<p><b>Drop-off point</b>: ' . htmlspecialchars($dropoff) . '</p>';
-
               // Call and POST to Mock API
               $routeData = postAPI($starting, $dropoff);
 
@@ -191,21 +192,26 @@
                   throw new Exception("Token not found in API response.");
               }
 
-              // GET route using token
-              $route = getAPI($routeToken);
-
-              // Check route status, print error if not success
-              if (($route['status'] ?? '') !== 'success') {
-                throw new Exception("Route status: " . ($route['status'] ?? 'unknown'));
+              // polling delay before GET, to allow backend to process route
+              for ($i = 0; $i < 5; $i++) {
+                  $route = getAPI($routeToken);
+                  if (!empty($route['waypoints'])) {
+                      break;
+                  }
+                  sleep(1);
               }
+
+              $route = getAPI($routeToken);
 
               // Extract total distance and time in route response
               $totalDistance = $route['total_distance'] ?? 0;
               $totalTime = $route['total_time'] ?? 0;
 
               // Display total distance and time
-              echo '<p><b>Total Distance</b>: ' . htmlspecialchars($totalDistance) . '</p>';
-              echo '<p><b>Total Time</b>: ' . htmlspecialchars($totalTime) . '</p>';
+              if ($totalDistance > 0 && $totalTime > 0) {
+                echo '<p><b>Total Distance</b>: ' . htmlspecialchars($totalDistance) . '</p>';
+                echo '<p><b>Total Time</b>: ' . htmlspecialchars($totalTime) . '</p>';
+              }
 
               // Extract waypoints in route response
               $waypoints = $route['waypoints'] ?? [];
@@ -232,11 +238,20 @@
       <div id="map">
 
         <script>
+          // Initialize Google Places Autocomplete globally for input fields
+          let startAutocomplete;
+          let endAutocomplete;
+
           // Waypoints from PHP -> JS
           const waypoints = <?php echo $waypointsJson ?: '[]'; ?>;
 
           // Initialize and add the map
           function initMap() {
+
+            // Set up autocomplete for input fields
+            startAutocomplete = new google.maps.places.Autocomplete(document.getElementById("starting_location"));
+            endAutocomplete = new google.maps.places.Autocomplete(document.getElementById("drop_off_point"));
+
             // Default center
             const defaultCenter = { lat: 22.3027, lng: 114.1772 }; // Hong Kong center
 
@@ -270,8 +285,7 @@
                   map,
                   label: {
                     text: String(wp.seq ?? ''), //show sequence number
-                    background: "#0171E3",
-                    color: "#ffffff",
+                    color: "#1A1A1A",
                     fontSize: "12px",
                     fontWeight: "700"
                   },
@@ -296,7 +310,7 @@
               const routeLine = new google.maps.Polyline({
                 path,
                 geodesic: true,
-                strokeColor: "#0171E3",
+                strokeColor: "#1A1A1A",
                 strokeOpacity: 0.85,
                 strokeWeight: 4
               });
@@ -308,8 +322,9 @@
       </div>
       
       <!-- Load the Google Maps API -->
+      <!-- src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw&callback=initMap&v=weekly" -->
       <script
-        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw&callback=initMap&v=weekly"
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDr2jlndTZrOERoCn3gfvOssLrjjvb4DLo&libraries=places&callback=initMap"
         async
         defer
       ></script>
