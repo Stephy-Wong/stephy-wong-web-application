@@ -16,13 +16,12 @@
 @media (width < 42.75rem) {
 
     .side-bar {
-        background-color: white;
         position: relative;
         padding: 2rem;
-        padding-bottom: 0.5rem;
-        margin-top: 1rem;
+        /* padding-bottom: 0.5rem;
+        margin-top: 1rem; */
         width: 100%;
-        height: auto;
+        height: 100%;
         box-shadow: none;
     }
 
@@ -37,7 +36,6 @@
 
     /* MAP SECTION */
     #map-section {
-        padding-top: 1rem;
         margin: 0;
     }
 
