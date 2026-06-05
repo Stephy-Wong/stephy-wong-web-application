@@ -3,7 +3,8 @@
 
 body {
     font-family: "Inter", Arial, sans-serif;
-    background-color: white;
+    background-color: rgb(26, 26, 26);
+    color: white;
     padding: 0;
     margin: 0;
 }
@@ -11,37 +12,37 @@ body {
 h1 {
     font-family: Helvetica, Arial, sans-serif;
     font-size: 3rem;
-    color: black;
+    color: #7BB601;
 }
 
 h2 {
     font-family: Helvetica, Arial, sans-serif;
     font-size: 2.5rem;
-    color: black;
+    color: white;
 }
 
 h3 {
     font-family: Helvetica, Arial, sans-serif;
     font-size: 2rem;
-    color: black;
+    color: white;
 }
 
 h4 {
     font-family: "Inter", Arial, sans-serif;
     font-size: 1.05rem;
     font-weight: "semi-bold";
-    color: black;
+    color: white;
 }
 
 p {
     font-family: "Inter", Arial, sans-serif;
     font-size: 1rem;
-    color: black;
+    color: white;
 }
 
 a {
     display: inline-block;
-    color: #0171E3;
+    color: #7BB601;
     text-decoration: none;
 }
 
@@ -76,12 +77,12 @@ figure {
 
 figcaption {
     font-family: Helvetica, Arial, sans-serif;
-    color: black;
+    color: white;
     text-align: left;
 }
 
 dl {
-    color: black;
+    color: white;
 }
 
 dt {
@@ -101,15 +102,15 @@ dd {
     padding-right: 2.5rem;
     margin-top: 0.75rem;
     margin-bottom: 0;
-    border: solid 0.1rem #0171E3;
+    border: solid 0.1rem #7BB601;
     border-radius: 0.5rem;
-    background-color: #0171E300;
-    color: #0171E3;
+    background-color: #7BB60100;
+    color: #7BB601;
     transition: background-color 0.1s ease;
 }
 
 .default-button:hover, .default-button:focus {
-    background-color: #0171E3;
+    background-color: #7BB601;
     color: white;
     opacity: 100%;
 }
@@ -121,22 +122,22 @@ dd {
     padding-right: 2.5rem;
     margin-top: 0.75rem;
     margin-bottom: 0.75rem;
-    border: solid 0.1rem #0171E3;
+    border: solid 0.1rem #7BB601;
     border-radius: 0.5rem;
-    background-color: #0171E300;
-    color: #0171E3;
+    background-color: #7BB60100;
+    color: #7BB601;
     transition: background-color 0.1s ease;
 }
 
 .default-button-two:hover, .default-button-two:focus {
-  background-color: #0171E3;
+  background-color: #7BB601;
   color: white;
   border: none;
   opacity: 100%;
 }
 
 .side-bar {
-    background-color: white;
+    background-color: rgb(26, 26, 26);
     position: fixed;
     top: 0;
     left: 0;
@@ -149,7 +150,7 @@ dd {
 
 .side-button {
     display: block;
-    color: black;
+    color: white;
     font-size: 1rem;
     padding: 0.5rem;
     padding-left: 0;
