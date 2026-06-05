@@ -142,7 +142,8 @@
           <label>Drop-off point:</label>
           <input name="drop_off_point" type="text"/>
           <input class="default-button" type="submit" value="submit" />
-          <input class="default-button" type="reset" value="reset" />
+          <!-- <input class="default-button" type="reset" value="reset" /> -->
+          <button class="default-button" type="submit" name="clear" value="1">reset</button>
         </form>
       </div>
 
@@ -152,6 +153,17 @@
         $error = null;
         $waypointsJson = '[]';
 
+        // If reset button clicked, clear form, and variables
+        if (isset($_POST['clear'])) {
+            $starting = '';
+            $dropoff = '';
+            $waypoints = [];
+            $routeToken = null;
+            $error = null;
+            $waypointsJson = '[]';
+        }
+
+        // If form submitted, validate and call APIs
         if(isset($_POST['starting_location']) && isset($_POST['drop_off_point'])) {
 
           $starting = trim($_POST['starting_location']);
