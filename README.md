@@ -1,5 +1,3 @@
-# software-engineer-web-application
-
 # Software Engineer Web Application by Stephy Wong
 
 ## Instructions on Starting the Application
@@ -14,11 +12,11 @@
 
 ### Running the Application
 #### PHP Built-in Server:
-Open a terminal in the project directory: 
-php -S localhost:8000
+- Open a terminal in the project directory: 
+  - php -S localhost:8000
 
-Open the application in your browser:
-http://localhost:8000/index.php
+- Open the application in your browser:
+  - http://localhost:8000/index.php
 
 #### XAMPP:
 1. Copy the project folder into: xampp/htdocs/
