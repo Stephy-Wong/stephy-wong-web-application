@@ -71,6 +71,11 @@ label {
     width: 100%;
 }
 
+button {
+    display: inline-block;
+    width: 100%;
+}
+
 figure {
     margin: 0;
 }
