@@ -14,45 +14,10 @@ h1 {
     color: #7BB601;
 }
 
-h2 {
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 2.5rem;
-    color: white;
-}
-
-h3 {
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 2rem;
-    color: white;
-}
-
-h4 {
-    font-family: "Inter", Arial, sans-serif;
-    font-size: 1.05rem;
-    font-weight: "semi-bold";
-    color: white;
-}
-
 p {
     font-family: "Inter", Arial, sans-serif;
     font-size: 1rem;
     color: white;
-}
-
-a {
-    display: inline-block;
-    color: #7BB601;
-    text-decoration: none;
-}
-
-a:hover, a:focus {
-  opacity: 60%;
-}
-
-/* Resize image for responsive website */
-img {
-    height: auto;
-    max-width: 100%;
 }
 
 input {
@@ -75,30 +40,7 @@ button {
     width: 100%;
 }
 
-figure {
-    margin: 0;
-}
-
-figcaption {
-    font-family: Helvetica, Arial, sans-serif;
-    color: white;
-    text-align: left;
-}
-
-dl {
-    color: white;
-}
-
-dt {
-    font-weight: 700;
-    margin-bottom: 0.75rem;
-}
-
-dd {
-    margin: 0.3rem;
-    margin-left: 0;
-}
-
+/* DEFAULT BUTTON */
 .default-button {
     display: inline-block;
     padding: 0.5rem;
@@ -119,27 +61,7 @@ dd {
     opacity: 100%;
 }
 
-.default-button-two {
-    display: inline-block;
-    padding: 0.5rem;
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
-    margin-top: 0.75rem;
-    margin-bottom: 0.75rem;
-    border: solid 0.1rem #7BB601;
-    border-radius: 0.5rem;
-    background-color: #7BB60100;
-    color: #7BB601;
-    transition: background-color 0.1s ease;
-}
-
-.default-button-two:hover, .default-button-two:focus {
-  background-color: #7BB601;
-  color: white;
-  border: none;
-  opacity: 100%;
-}
-
+/* SIDE BAR */
 .side-bar {
     background-color: rgb(26, 26, 26, 0.75);
     position: fixed;
@@ -152,28 +74,12 @@ dd {
     z-index: 1;
 }
 
-.side-button {
-    display: block;
-    color: white;
-    font-size: 1rem;
-    padding: 0.5rem;
-    padding-left: 0;
-}
-
-.side-bar h1, .side-bar h2, .side-bar a {
+.side-bar h1 {
     text-align: left;
-}
-
-.side-bar h1, .side-bar h2 { 
     margin-top: 0;
 }
 
-.menu-toggle-button {
-    display: none;
-    background: none;
-    border: none;
-}
-
+/* ERROR MESSAGE */
 .error-message {
     color: red;
     margin-top: 1rem;
