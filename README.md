@@ -31,13 +31,13 @@ This application uses the Google Maps JavaScript API and Places API for map rend
 #### Obtaining an API Key
 1. Create or select a project in the Google Cloud Console.
 2. Enable the following APIs:
-- Maps JavaScript API
-- Places API
+  - Maps JavaScript API
+  - Places API
 3. Create a new API key from the Credentials page.
 
 #### Applying the API Key
 Replace *YOUR_API_KEY* with your own Google Maps API key:
-<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_NEW_API_KEY&libraries=places&callback=initMap" async defer> </script>
+<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places&callback=initMap" async defer> </script>
 
 
 ## Instructions on Creating a Production Build
