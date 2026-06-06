@@ -121,4 +121,29 @@ function getAPI(string $token): array {
     'total_time' => $data['total_time'] ?? 0
     ];
 }
+
+// Function to poll GET API until route is ready or failed
+function getAPIWithPolling(string $token, callable $getAPI, int $maxRetries = 10): array
+{
+    for ($i = 0; $i < $maxRetries; $i++) {
+
+        $result = $getAPI($token);
+
+        if (($result['status'] ?? '') === 'success') {
+            return $result;
+        }
+
+        if (($result['status'] ?? '') === 'failure') {
+            throw new Exception($result['error'] ?? 'Route failed');
+        }
+
+        if (($result['status'] ?? '') === 'in progress') {
+            continue;
+        }
+
+        throw new Exception("Unknown status returned");
+    }
+
+    throw new Exception("Timeout");
+}
 ?>

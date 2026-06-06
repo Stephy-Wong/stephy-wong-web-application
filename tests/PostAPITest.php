@@ -8,10 +8,14 @@ class PostAPITest extends TestCase
 {
     public function testReturnsTokenForValidAddresses()
     {
-        $result = postAPI(
-            'Innocentre, Hong Kong',
-            'Hong Kong International Airport Terminal 1'
-        );
+        try {
+            $result = postAPI(
+                'Innocentre, Hong Kong',
+                'Hong Kong International Airport Terminal 1'
+            );
+        } catch (Exception $e) {
+            $this->fail("postAPI threw: " . $e->getMessage());
+        }
 
         $this->assertIsArray($result);
         $this->assertArrayHasKey('token', $result);

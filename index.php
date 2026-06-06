@@ -76,15 +76,6 @@
                   throw new Exception("Token not found in API response.");
               }
 
-              // polling delay before GET, to allow backend to process route
-              for ($i = 0; $i < 5; $i++) {
-                  $route = getAPI($routeToken);
-                  if (!empty($route['waypoints'])) {
-                      break;
-                  }
-                  sleep(1);
-              }
-
               // Call GET API to retrieve waypoints using token
               $route = getAPI($routeToken);
 
@@ -210,7 +201,7 @@
       <!-- Load the Google Maps and Places API -->
       <!-- Replace YOUR_API_KEY with your own API key -->
       <script
-        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDr2jlndTZrOERoCn3gfvOssLrjjvb4DLo&libraries=places&callback=initMap"
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw&libraries=places&callback=initMap"
         async
         defer
       ></script>
