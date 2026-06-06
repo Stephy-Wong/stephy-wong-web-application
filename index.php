@@ -11,6 +11,7 @@
   </head>
 
   <?php
+    // Include functions
     require_once 'functions.php';
   ?>
 
@@ -21,6 +22,7 @@
 
       <h1>The Ultimate Route Planner</h1>
 
+      <!-- Form for user input of starting location and drop-off point -->
       <div id="input-section">
         <form method="post" action="index.php">
           <label>Starting location:</label>
@@ -33,6 +35,7 @@
       </div>
 
       <?php 
+        // Initialize variables
         $waypoints = [];
         $routeToken = null;
         $error = null;
@@ -48,8 +51,10 @@
           $error = null;
           $waypointsJson = '[]';
 
-        } else if (isset($_POST['starting_location']) && isset($_POST['drop_off_point'])) { // If form submitted, validate and call APIs
+          // If form submitted, validate and call APIs
+        } else if (isset($_POST['starting_location']) && isset($_POST['drop_off_point'])) {
 
+          // Trim inputs and validate
           $starting = trim($_POST['starting_location']);
           $dropoff  = trim($_POST['drop_off_point']);
 
@@ -80,6 +85,7 @@
                   sleep(1);
               }
 
+              // Call GET API to retrieve waypoints using token
               $route = getAPI($routeToken);
 
               // Extract total distance and time in route response
@@ -105,6 +111,7 @@
         }
       ?>
 
+      <!-- Display error message if exists -->
       <?php if ($error): ?>
         <p class="error-message" id="error_message"> <?php echo htmlspecialchars($error); ?></p>
       <?php endif; ?>
