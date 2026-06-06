@@ -201,7 +201,7 @@
       <!-- Load the Google Maps and Places API -->
       <!-- Replace YOUR_API_KEY with your own API key -->
       <script
-        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCCz9DtWkkAEu4YGi_ExrFfT2-8UHaoLEw&libraries=places&callback=initMap"
+        src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places&callback=initMap"
         async
         defer
       ></script>
